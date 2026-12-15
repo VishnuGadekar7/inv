@@ -79,35 +79,11 @@ The primary implementation uses a React frontend, FastAPI backend, Python MCP SD
 
 #### One request, end to end
 
-<details open>
-<summary><b>Follow an update from user intent to database commit</b></summary>
+<div align="center">
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant Client as Claude Desktop / Web UI
-    participant LLM as LLM
-    participant MCP as MCP server
-    participant Rules as Inventory service
-    participant DB as SQLite
+<img src="docs/media/sequence.png" alt="Sequence diagram for updating LAP-001 to 25 units" width="100%">
 
-    User->>Client: "Update LAP-001 to 25"
-    Client->>LLM: Request + available tool schemas
-    LLM-->>Client: update_stock(sku="LAP-001", quantity=25)
-    Client->>MCP: tools/call update_stock
-    MCP->>Rules: validate and apply stock update
-    Rules->>DB: BEGIN transaction
-    DB-->>Rules: previous quantity
-    Rules->>DB: UPDATE inventory quantity
-    DB-->>Rules: committed result
-    Rules-->>MCP: previous and updated quantities
-    MCP-->>Client: structured tool result
-    Client->>LLM: Tool result
-    LLM-->>Client: "LAP-001 now has 25 units."
-    Client-->>User: Answer with verifiable execution details
-```
-
-</details>
+</div>
 
 ### 3. Component responsibilities
 
@@ -124,41 +100,11 @@ This separation keeps model behavior replaceable, business rules testable and pe
 
 ### 4. Data model
 
-<details open>
-<summary><b>Explore the entity relationships</b></summary>
+<div align="center">
 
-```mermaid
-erDiagram
-    Categories ||--o{ Products : contains
-    Products ||--|{ ProductVariants : has
-    ProductVariants ||--|| Inventory : tracks
+<img src="docs/media/erpng.png" alt="Entity relationship diagram for categories, products, variants and inventory" width="100%">
 
-    Categories {
-        int category_id PK
-        string category_name UK
-    }
-    Products {
-        int product_id PK
-        int category_id FK
-        string product_name
-        string description
-    }
-    ProductVariants {
-        int variant_id PK
-        int product_id FK
-        string sku UK
-        string variant_name
-        int price_paise
-    }
-    Inventory {
-        int inventory_id PK
-        int variant_id FK "UNIQUE"
-        int quantity
-        int reorder_level
-    }
-```
-
-</details>
+</div>
 
 - **One-to-many:** one category contains many products; one product has many variants.
 - **One-to-one:** each variant has exactly one inventory record. The unique foreign key on `Inventory.variant_id` enforces this relationship.
