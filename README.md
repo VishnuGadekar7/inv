@@ -69,44 +69,13 @@ This repository is intentionally a local, single-user evaluation system. The arc
 
 ### 2. Architecture
 
-<details open>
-<summary><b>View the request flow</b></summary>
+<div align="center">
 
-```mermaid
-flowchart LR
-    U[User] --> C[Claude Desktop or web chat]
-    C -->|Natural-language request| L[LLM]
-    L -->|Tool call| S[MCP server<br/>stdio + JSON-RPC]
-    S -->|Validated operation| B[Inventory business rules]
-    B -->|Parameterized query| D[(SQLite)]
-    D --> B
-    B --> S
-    S --> L
-    L --> C
-    C --> U
-```
+<img src="docs/media/architecturediagram.png" alt="Stockroom architecture from React UI through FastAPI, LLM, MCP tools, inventory service and SQLite" width="100%">
+
+</div>
 
 The primary implementation uses a React frontend, FastAPI backend, Python MCP SDK client, FastMCP server, service layer, SQLAlchemy repository and SQLite. Claude Desktop can use the same MCP server directly over stdio.
-
-</details>
-
-<details>
-<summary><b>View the implementation architecture</b></summary>
-
-```mermaid
-flowchart LR
-    UI[React · TypeScript] -->|HTTP| API[FastAPI]
-    API --> ORCH[AI orchestrator]
-    ORCH <-->|Tool calling| LLM[OpenAI-compatible LLM]
-    ORCH --> CLIENT[MCP SDK client]
-    CLIENT <-->|stdio · JSON-RPC| SERVER[FastMCP server]
-    SERVER --> SERVICE[Inventory service]
-    API --> SERVICE
-    SERVICE --> REPO[SQLAlchemy repository]
-    REPO --> DB[(SQLite)]
-```
-
-</details>
 
 #### One request, end to end
 
